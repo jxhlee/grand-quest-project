@@ -10,6 +10,8 @@
 | 2026-11-24 | Claude (Claude Code) | CoV-AbDab·OAS 접속 실패 시 대안 데이터 소스 | UniProt / NCBI / RCSB PDB 접속 확인 후 RCSB PDB 제안 (항원 라벨과 PDB ID를 함께 얻을 수 있다는 이유) | 세 사이트 응답 코드를 직접 확인했고, UniProt·NCBI에는 결합 항원 라벨이 없다는 점을 확인한 뒤 RCSB를 선택 |
 | 2026-11-24 | Claude (Claude Code) | RCSB에서 중쇄 서열과 항원 정보 수집 코드 | `collect_pdb_antibodies_v1.py` (Search API + GraphQL), `prepare_vh_v1.py` (FR4 모티프로 VH 자르기, 기준 좌표 정렬) | FASTA 헤더에 PDB ID가 중복 출력되는 버그를 발견해 수정함. 정렬 방식이 CDR3 삽입을 버린다는 한계를 직접 확인하고 일지에 기록함 |
 | 2026-11-24 | Claude (Claude Code) | 정렬 결과가 믿을 만한지 확인 | 위치별 엔트로피 계산 | 보존 위치(22, 36, 96, FR4)가 교과서상 항체 보존 잔기와 일치하는지 교차 확인함 |
+| 2026-11-24 | Claude (Claude Code) | 1단계 분석 코드 (노트북의 로컬 실행판) | `stage1_analysis_v1.py` — 조성, 위치별 보존도·엔트로피, 영역별 비교, 쌍별 동일성(numpy 행렬 연산) | 쌍별 동일성을 이중 루프로 두면 708만 쌍이라 너무 느리다는 점을 확인하고 행렬 연산으로 바꾼 이유를 이해함 |
+| 2026-11-24 | Claude (Claude Code) | v1 결과에서 36번·110번 Trp가 CDR에 들어간 이유 | 영역 경계를 눈대중으로 정한 "가정"의 오류라는 진단 | 보존 잔기를 경계 기준으로 삼아 `v2`에서 수정하고, v1과 수치를 직접 비교해 CDR/FR 비율이 2.09→2.40배로 변하는 것을 확인함 |
 
 ## 기록할 때 주의할 점
 

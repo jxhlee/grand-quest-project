@@ -1,0 +1,23 @@
+VH 전처리 기록 (v1)
+입력 중쇄 서열: 6615
+VH 추출 성공: 5996  실패: 619 {'FR4모티프없음': 455, '길이이상': 164}
+중복 제거 후 고유 VH: 3765
+항원 정보 있는 서열: 2529
+기준 서열: 10EN 길이 120
+
+가장 많은 항원 15개:
+    298  Spike protein S1
+    228  Spike glycoprotein
+    105  Hemagglutinin
+     41  Neuraminidase
+     40  Envelope glycoprotein gp120
+     35  Capsid protein VP1
+     32  Envelope glycoprotein gp160
+     30  Hemagglutinin HA1
+     28  Fusion glycoprotein F0
+     26  Envelope glycoprotein H
+     25  Hemagglutinin HA1 chain
+     24  Circumsporozoite protein
+     20  Programmed cell death protein 1
+     18  Lysozyme C
+     17  MHC class I antigen

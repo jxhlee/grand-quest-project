@@ -7,6 +7,9 @@
 |---|---|---|---|---|
 | 2026-11-24 | Claude (Claude Code) | 1단계 항체 서열 분석 노트북 작성 | 정렬 FASTA 로딩, 아미노산 조성, 위치별 보존도·섀넌 엔트로피, 쌍별 identity 계산 코드 | 엔트로피 계산에서 갭(`-`)을 제외하도록 한 점, CDR 경계를 자동 추정하지 않고 번호 체계 문제를 한계로 남긴 점을 확인함 |
 | 2026-11-24 | Claude (Claude Code) | 프로젝트 저장소 구조와 GitHub 업로드 | README, .gitignore, 탐구일지 템플릿 작성 및 git 설정 | 학교 배포 PDF를 저장소에서 제외하도록 .gitignore 수정 |
+| 2026-11-24 | Claude (Claude Code) | CoV-AbDab·OAS 접속 실패 시 대안 데이터 소스 | UniProt / NCBI / RCSB PDB 접속 확인 후 RCSB PDB 제안 (항원 라벨과 PDB ID를 함께 얻을 수 있다는 이유) | 세 사이트 응답 코드를 직접 확인했고, UniProt·NCBI에는 결합 항원 라벨이 없다는 점을 확인한 뒤 RCSB를 선택 |
+| 2026-11-24 | Claude (Claude Code) | RCSB에서 중쇄 서열과 항원 정보 수집 코드 | `collect_pdb_antibodies_v1.py` (Search API + GraphQL), `prepare_vh_v1.py` (FR4 모티프로 VH 자르기, 기준 좌표 정렬) | FASTA 헤더에 PDB ID가 중복 출력되는 버그를 발견해 수정함. 정렬 방식이 CDR3 삽입을 버린다는 한계를 직접 확인하고 일지에 기록함 |
+| 2026-11-24 | Claude (Claude Code) | 정렬 결과가 믿을 만한지 확인 | 위치별 엔트로피 계산 | 보존 위치(22, 36, 96, FR4)가 교과서상 항체 보존 잔기와 일치하는지 교차 확인함 |
 
 ## 기록할 때 주의할 점
 

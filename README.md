@@ -41,16 +41,28 @@ python -m pip install numpy pandas matplotlib biopython scikit-learn
 Colab 전용 코드(`google.colab.files`)는 로컬에서 동작하지 않으므로, 로컬 실행 시에는
 파일 업로드 셀을 직접 경로를 지정하는 코드로 바꿔야 한다.
 
-## 데이터 출처
+## 데이터 수집
 
-`data/README.md` 에 데이터베이스 이름, URL, 다운로드 날짜, 필터 기준을 기록한다.
-(2026-11-24 기준 아직 데이터 미수집)
+```powershell
+python scripts/collect_pdb_antibodies_v1.py   # RCSB PDB에서 중쇄 서열 + 항원 정보 수집
+python scripts/prepare_vh_v1.py               # VH 구간 추출 + 기준 좌표 정렬
+```
+
+| 파일 | 내용 |
+|---|---|
+| `data/raw/rcsb_entries.jsonl` | API 응답 원본 (12MB, git 제외 — 스크립트로 재생성) |
+| `data/processed/antibody_dataset_v1.csv` | 중쇄 6,615개 + 항원 정보 |
+| `data/processed/vh_aligned_v1.fasta` | 정렬된 고유 VH 3,765개 (길이 120) — 1단계 노트북 입력 |
+| `data/processed/vh_metadata_v1.csv` | 서열별 항원 라벨 등 메타데이터 |
+
+데이터베이스, URL, 수집 날짜, 필터 기준과 **데이터 소스를 바꾼 이유**는
+[`data/README.md`](data/README.md) 에 기록했다.
 
 ## 진행 상황
 
 | 단계 | 내용 | 상태 |
 |---|---|---|
-| 1 | 항체 서열의 특징 분석 (조성·보존도·엔트로피·유사도) | 코드 작성 완료, 데이터 미수집 |
+| 1 | 항체 서열의 특징 분석 (조성·보존도·엔트로피·유사도) | 데이터 수집·전처리 완료 (고유 VH 3,765개), 노트북 실행 남음 |
 | 2 | 언어 모델 학습 원리를 적용한 서열 학습 | 예정 |
 | 3 | 단백질 구조 정보 활용 | 예정 |
 | 4 | 돌연변이·선택 적응 시뮬레이션 | 예정 |

@@ -1,0 +1,9 @@
+config,n_features,class_weight,logreg_accuracy,logreg_macro_f1,gbm_accuracy,gbm_macro_f1
+v1-full (기준),2520,none,0.5181,0.2768,0.5747,0.3039
+full + balanced,2520,balanced,0.509,0.2946,0.5747,0.3039
+cdr-aligned + balanced,798,balanced,0.4231,0.2356,0.5317,0.2823
+fr-aligned + balanced,1722,balanced,0.4389,0.2685,0.5023,0.2798
+rawCDR3-ngram,1168,balanced,0.4186,0.2423,0.4887,0.2644
+full + rawCDR3,3688,balanced,0.5407,0.3508,0.5724,0.3401
+cdr + rawCDR3,1966,balanced,0.4796,0.2897,0.5588,0.3536
+full + rawCDR3 + VL,3708,balanced,0.5407,0.3508,0.5724,0.3401

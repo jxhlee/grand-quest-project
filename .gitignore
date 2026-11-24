@@ -10,3 +10,4 @@ venv/
 # 대용량 원본 데이터는 올리지 않고 출처만 기록한다
 data/raw/
 *.fasta.gz
+results/*.joblib

@@ -1,0 +1,10 @@
+config,regions,n_features,accuracy,macro_f1,accuracy_random_split
+majority,,0,0.4321,0.0754,
+composition,,20,0.4389,0.1186,0.3756
+full,"FR1,CDR1,FR2,CDR2,FR3,CDR3,FR4",2520,0.5181,0.2768,0.5769
+cdr-only,"CDR1,CDR2,CDR3",798,0.4661,0.2429,0.5362
+fr-only,"FR1,FR2,FR3,FR4",1722,0.4706,0.2268,0.5226
+cdr3-only,CDR3,252,0.4434,0.1985,0.4842
+cdr1-only,CDR1,210,0.3869,0.1556,0.4864
+cdr2-only,CDR2,336,0.4842,0.2349,0.509
+fr3-only,FR3,672,0.4525,0.2098,0.5113

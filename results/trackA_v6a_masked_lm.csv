@@ -1,0 +1,5 @@
+region,n_residues,v6a_accuracy,v5b_accuracy
+FR,39099,0.8737,0.851
+CDR1,4302,0.7315,0.617
+CDR2,7248,0.7827,0.649
+CDR3,3499,0.4273,0.356

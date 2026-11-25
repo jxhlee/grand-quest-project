@@ -1,0 +1,10 @@
+cdr_weight,model,aligned_only_macro_f1,aligned_plus_rawcdr3_macro_f1
+0.0,logreg,0.2679,0.3557
+0.25,logreg,0.2866,0.3704
+0.5,logreg,0.3298,0.3485
+1.0,logreg,0.2946,0.3508
+2.0,logreg,0.2915,0.3421
+4.0,logreg,0.2466,0.2735
+8.0,logreg,0.2274,0.2425
+1.0,gbm,0.3039,
+4.0,gbm,0.3216,

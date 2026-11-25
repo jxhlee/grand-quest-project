@@ -1,0 +1,5 @@
+split_regime,antibody_only_auc,antigen_only_auc,shuffled_label_auc,unconstrained_negatives_train,unconstrained_negatives_test,design_ok
+무작위 쌍,0.5,0.5,0.5043,0.0,0.0,yes
+미지의 항체,0.5,0.5,0.5119,0.0,0.0,yes
+미지의 항원,0.5,0.5,0.4914,0.0,0.0,yes
+둘 다 미지,0.5,0.5,0.4853,0.0,0.0,yes

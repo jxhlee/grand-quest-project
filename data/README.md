@@ -91,3 +91,24 @@ v1 의 전처리(`prepare_vh_v1.py`)가 항원의 이름(`pdbx_description`)과 
 ```powershell
 python scripts/prepare_pairs_v4.py
 ```
+
+## 트랙 B — PDB 구조 파일 (2026-11-25 추가)
+
+| 항목 | 내용 |
+|---|---|
+| 출처 | RCSB PDB `https://files.rcsb.org/download/{pdb_id}.cif.gz` |
+| 내려받은 날 | 2026-11-25 |
+| 대상 | 결합 쌍 데이터에서 항원 클래스가 고루 섞이게 뽑은 300개 (성공 290개 / 고유 구조 280개) |
+| 저장 위치 | `data/raw/structures/*.cif` — **git 제외** (용량이 크고 스크립트로 재생성 가능) |
+| 라이선스 | PDB 데이터는 CC0 (공공 도메인) |
+
+- 첫 실행에서 122개가 `URLError` 로 실패했다. 연속 요청에 대한 서버 측 제한으로 보인다.
+  스크립트가 이미 받은 파일을 건너뛰도록 만들어 뒀으므로, 같은 명령을 다시 실행하면
+  실패한 것만 재시도된다. 두 번 실행해 290개를 확보했다.
+- 요청 사이에 0.3초를 쉬고, 25MB 를 넘는 파일은 건너뛴다.
+
+재생성:
+
+```powershell
+python scripts/stage3_contacts_v1.py --limit 300
+```

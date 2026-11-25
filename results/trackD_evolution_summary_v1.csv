@@ -1,0 +1,6 @@
+condition,n_mutable_positions,fitness_function,final_score_mean,score_gain_mean,mutations_mean,gain_per_mutation,plausibility_bits
+전체 변이,120,binding,0.8232,0.558,43.7,0.01276,5.154
+CDR만 변이,38,binding,0.9469,0.6817,27.1,0.0252,2.956
+접촉 자리만 변이,38,binding,0.9479,0.6827,26.6,0.02571,3.295
+Framework만 변이,82,binding,0.5329,0.2677,39.1,0.00684,4.751
+★ 무작위 점수 (대조),120,random,0.9998,0.2563,49.6,0.00517,5.651

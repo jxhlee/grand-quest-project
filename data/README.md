@@ -112,3 +112,18 @@ python scripts/prepare_pairs_v4.py
 ```powershell
 python scripts/stage3_contacts_v1.py --limit 300
 ```
+
+## 트랙 C — 새 정렬 (v3)
+
+`vh_aligned_v3.fasta` 는 **새로 받은 데이터가 아니다.** `antibody_dataset_v1.csv` 의
+원본 `heavy_seq` 를 다시 토막 내어 정렬한 것이다. 외부 다운로드가 없다.
+
+- 출처: v1 과 동일 (RCSB PDB)
+- 만든 스크립트: `scripts/stage1_realign_v3.py`
+- `vh_aligned_v1.fasta` 는 **그대로 둔다.** 다른 트랙이 전부 v1 좌표를 쓰므로
+  덮어쓰면 재현이 깨진다. v3 는 별도 파일·별도 영역 경계로 둔다.
+- 영역 경계는 `vh_aligned_v3_regions.csv` 에 있다 (정렬 길이가 186 이라
+  `common.REGIONS` 의 1~120 좌표를 쓸 수 없다).
+- 서열 수는 3,612 개로 v1(3,765)보다 적다. 보존 잔기 기준점을 찾지 못한
+  153 개(4.1%)를 제외했고, 그 내역은 `results/trackC_realign_log_v1.txt` 에 있다.
+  **v3 는 더 정확한 정렬이지만 더 포괄적인 정렬은 아니다.**

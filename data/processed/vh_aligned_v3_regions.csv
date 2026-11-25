@@ -1,0 +1,8 @@
+region,start,end,n_columns,pad_rule,mean_observed_length,max_observed_length
+FR1,1,45,45,left,25.533,45
+CDR1,46,60,15,centre,10.175,15
+FR2,61,75,15,right,15.0,15
+CDR2,76,91,16,right,16.0,16
+FR3,92,141,50,centre,30.582,50
+CDR3,142,175,34,centre,14.074,34
+FR4,176,186,11,right,10.938,11

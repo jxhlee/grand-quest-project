@@ -1,0 +1,8 @@
+held_out_class,n_test_pairs,n_train_pairs,mean_roc_auc,sd_roc_auc,antibody_only_auc,antigen_only_auc,unconstrained_negatives_test
+Flavivirus_E,53,3409,0.5702,0.0485,0.5,0.5,0.0
+HIV1_Env,357,3105,0.5325,0.0273,0.5,0.5,0.3
+Human_protein,784,2678,0.5322,0.0113,0.5,0.5,0.0
+Influenza_HA,226,3236,0.542,0.0153,0.5,0.5,0.0
+Influenza_NA,59,3403,0.4466,0.0679,0.5,0.5,0.0
+Plasmodium,123,3339,0.4712,0.0302,0.5,0.5,0.0
+SARS-CoV-2_Spike,762,2700,0.5124,0.0258,0.5,0.5,0.3

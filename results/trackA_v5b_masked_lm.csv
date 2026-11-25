@@ -1,0 +1,5 @@
+region,n_residues,masked_accuracy
+FR,56174,0.8511
+CDR1,6064,0.6174
+CDR2,10256,0.6493
+CDR3,9591,0.3563

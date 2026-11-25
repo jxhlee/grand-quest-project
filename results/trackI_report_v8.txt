@@ -1,0 +1,208 @@
+======================================================================
+13단계 (v8) — 과제의 정의를 바꿔 벽을 다시 치기
+======================================================================
+쌍 데이터: 3462개
+언어 모델 불러오는 중...
+  항체 LM 임베딩 128차원, 항원 LM 128차원
+항체 특징 계산 중...
+  고유 항체 3462개, 항체 특징 169차원
+
+======================================================================
+실험 A ★ 새 과제 — '두 항체가 같은 표적에 붙는가?'
+======================================================================
+
+항원을 입력에서 뺀다. 항체 두 개만 주고 같은 항원 집단에 붙는지 맞힌다.
+-> 처음 보는 항원이라는 문제가 **구조적으로 사라진다.**
+
+항체 4개 이상인 항원 집단: 189개 (항체 2455개)
+집단 분할: 학습 133개 / 시험 56개
+시험 쪽 항원 집단은 학습에 전혀 쓰지 않는다.
+
+[CDR3 유사도 상한 통제 없음]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
+    ① CDR3 유사도 하나만               AUC 0.499  AP 0.515
+    ② CDR3 길이만                   AUC 0.457  AP 0.468
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.722  AP 0.733
+    ④ 전부                         AUC 0.727  AP 0.734
+    대조: 라벨 섞음 (5회)               AUC 0.502 ± 0.006  (최소 0.493 최대 0.509)
+
+[CDR3 유사도 상한 0.90 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
+    ① CDR3 유사도 하나만               AUC 0.502  AP 0.512
+    ② CDR3 길이만                   AUC 0.471  AP 0.470
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.718  AP 0.729
+    ④ 전부                         AUC 0.722  AP 0.734
+    대조: 라벨 섞음 (5회)               AUC 0.494 ± 0.023  (최소 0.468 최대 0.526)
+
+[CDR3 유사도 상한 0.70 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
+    ① CDR3 유사도 하나만               AUC 0.505  AP 0.513
+    ② CDR3 길이만                   AUC 0.471  AP 0.470
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.717  AP 0.725
+    ④ 전부                         AUC 0.718  AP 0.724
+    대조: 라벨 섞음 (5회)               AUC 0.496 ± 0.020  (최소 0.466 최대 0.516)
+
+[CDR3 유사도 상한 0.50 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
+    ① CDR3 유사도 하나만               AUC 0.503  AP 0.502
+    ② CDR3 길이만                   AUC 0.482  AP 0.474
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.715  AP 0.726
+    ④ 전부                         AUC 0.714  AP 0.725
+    대조: 라벨 섞음 (5회)               AUC 0.474 ± 0.017  (최소 0.452 최대 0.493)
+
+======================================================================
+실험 B — 벽의 원인 진단: 학습 곡선
+======================================================================
+
+미지 항원 클래스 AUC 를 학습 항원 집단 수를 늘리며 잰다.
+계속 0.5 면 데이터 문제가 아니라 과제 정의 문제다.
+
+항원 특징 계산 중...
+  고유 항원 3131개
+미지 클래스로 쓸 항원 클래스: ['SARS-CoV-2_Spike', 'Human_protein', 'Influenza_HA', 'Influenza_NA', 'HIV1_Env', 'Plasmodium', 'Flavivirus_E']
+  학습 집단    10%  (평균  80집단,  234쌍)  미지 클래스 평균 AUC = 0.492   [SARS-CoV-2_S 0.50, Human_protei 0.52, Influenza_HA 0.51, Influenza_NA 0.47, HIV1_Env 0.47, Plasmodium 0.51, Flavivirus_E 0.45]
+  학습 집단    25%  (평균 201집단,  840쌍)  미지 클래스 평균 AUC = 0.500   [SARS-CoV-2_S 0.53, Human_protei 0.49, Influenza_HA 0.50, Influenza_NA 0.43, HIV1_Env 0.49, Plasmodium 0.46, Flavivirus_E 0.60]
+  학습 집단    50%  (평균 403집단, 1635쌍)  미지 클래스 평균 AUC = 0.499   [SARS-CoV-2_S 0.51, Human_protei 0.52, Influenza_HA 0.48, Influenza_NA 0.47, HIV1_Env 0.51, Plasmodium 0.44, Flavivirus_E 0.57]
+  학습 집단   100%  (평균 807집단, 3124쌍)  미지 클래스 평균 AUC = 0.506   [SARS-CoV-2_S 0.52, Human_protei 0.53, Influenza_HA 0.47, Influenza_NA 0.45, HIV1_Env 0.54, Plasmodium 0.50, Flavivirus_E 0.52]
+
+======================================================================
+실험 C — 기존 0.646 이 진짜인가: 어려운 음성 대조
+======================================================================
+
+음성을 '다른 클래스'(쉬움) 에서 뽑을 때와 '같은 클래스, 다른 집단'(어려움)
+에서 뽑을 때를 비교한다. 후자에서 무너지면 모델은 결합이 아니라
+항원 클래스를 맞히고 있었다는 뜻이다.
+
+  쉬운 음성 (다른 클래스)                       AUC 0.712  AP 0.719  (학습 4786 / 시험 2138)
+  클래스 무관 (다른 집단만)                      AUC 0.661  AP 0.661  (학습 4786 / 시험 2138)
+  어려운 음성 (같은 클래스, 다른 집단)               AUC 0.496  AP 0.518  (학습 4732 / 시험 2047)
+
+======================================================================
+실험 D ★ 실험 A 를 실제 설계 작업으로 바꿔 보기 — 검색 성능
+======================================================================
+
+AUC 0.73 이 실제로 쓸 만한 숫자인지 확인한다.
+설계자가 하는 일: 표적에 붙는 항체 하나를 알고 있을 때 후보 더미에서
+같은 표적에 붙을 만한 것을 골라내는 것.
+
+설정: 질의 항체 1개 + 후보 100개(진짜 동료 1개 + 방해꾼 99개).
+      모델이 100개를 점수로 정렬했을 때 진짜가 몇 등인가.
+      방해꾼은 다른 항원 집단 + 다른 클래스에서 뽑는다.
+      찍기 기준선: 상위1 = 1%, 상위5 = 5%, 상위10 = 10%, 중앙 등수 = 50등
+
+  학습: 양성 6000 음성 6000 (CDR3 유사도 0.5 미만만)
+  질의 868개 평가
+
+    지표          모델      찍기     배수
+    ----------------------------------------
+    상위 1 적중     6.7%   1.0%     6.7배
+    상위 5 적중    16.9%   5.0%     3.4배
+    상위10 적중    25.0%  10.0%     2.5배
+    중앙 등수      36.0등   50.0등    1.4배 앞
+
+======================================================================
+실험 E ★ 0.73 은 어디서 오는가 — 부위별 제거 실험
+======================================================================
+
+이게 꼭 필요한 이유: H2 에서 똑같은 함정에 걸렸다.
+Framework 만으로 항원 분류가 0.269 나왔는데, 계통을 통제하니 0.104 로 무너졌다.
+모델이 '결합' 이 아니라 '어느 생식세포계열에서 나온 항체인가' 를 외운 것이었다.
+
+실험 A 의 특징에는 **VH 전체** 언어모델 임베딩이 들어 있다. 거기에는
+Framework 가 그대로 담겨 있으므로 같은 함정이 가능하다.
+CDR3 만 / CDR1·2 만 / 언어모델만 으로 나눠 무엇이 신호를 만드는지 본다.
+
+  (CDR3 유사도 0.50 미만, 학습 양성 6000 / 시험 양성 6000)
+
+    CDR3 만 (물리화학+조성)             AUC 0.628  AP 0.626  (54차원)
+    CDR1·CDR2 만                  AUC 0.657  AP 0.649  (28차원)
+    언어모델 임베딩만 (VH 전체)            AUC 0.715  AP 0.718  (256차원)
+    CDR 전부 (임베딩 제외)              AUC 0.653  AP 0.657  (82차원)
+    전부                           AUC 0.715  AP 0.726  (338차원)
+
+    → 신호의 대부분이 **VH 전체 임베딩**에서 온다.
+      Framework 가 들어 있으므로 H2 와 같은 계통 암기일 수 있다.
+      '같은 표적' 이 아니라 '같은 계통' 을 맞히는 것일 가능성을
+      배제할 수 없다. 미해결로 남긴다.
+
+======================================================================
+실험 F ★ 계통 암기인가 — Framework 유사도까지 통제
+======================================================================
+
+실험 E 가 '임베딩이 신호의 대부분' 이라고 했으므로 그냥 넘어갈 수 없다.
+결정적 시험: **Framework 가 서로 안 닮은 양성 쌍만** 남기고 다시 돌린다.C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 50976 (\N{HANGUL SYLLABLE YU}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 49324 (\N{HANGUL SYLLABLE SA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 46020 (\N{HANGUL SYLLABLE DO}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 54616 (\N{HANGUL SYLLABLE HA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 47564 (\N{HANGUL SYLLABLE MAN}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 44600 (\N{HANGUL SYLLABLE GIL}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51060 (\N{HANGUL SYLLABLE I}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 53945 (\N{HANGUL SYLLABLE TEUG}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51669 (\N{HANGUL SYLLABLE JING}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 48289 (\N{HANGUL SYLLABLE BEG}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 53552 (\N{HANGUL SYLLABLE TEO}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 50630 (\N{HANGUL SYLLABLE EOBS}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51204 (\N{HANGUL SYLLABLE JEON}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 48512 (\N{HANGUL SYLLABLE BU}) missing from font(s) DejaVu Sans.
+  fig.tight_layout()
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 50976 (\N{HANGUL SYLLABLE YU}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 49324 (\N{HANGUL SYLLABLE SA}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 46020 (\N{HANGUL SYLLABLE DO}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 54616 (\N{HANGUL SYLLABLE HA}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 47564 (\N{HANGUL SYLLABLE MAN}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 44600 (\N{HANGUL SYLLABLE GIL}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51060 (\N{HANGUL SYLLABLE I}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 53945 (\N{HANGUL SYLLABLE TEUG}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51669 (\N{HANGUL SYLLABLE JING}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 48289 (\N{HANGUL SYLLABLE BEG}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 53552 (\N{HANGUL SYLLABLE TEO}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 50630 (\N{HANGUL SYLLABLE EOBS}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51204 (\N{HANGUL SYLLABLE JEON}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 48512 (\N{HANGUL SYLLABLE BU}) missing from font(s) DejaVu Sans.
+  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
+
+두 항체가 같은 표적에 붙으면서 뼈대(= 생식세포계열)는 다르다면,
+모델이 맞히는 것은 계통이 아니다.
+
+  무작위 두 항체의 Framework 4-mer 유사도: 중앙값 0.167  (25% 0.113 / 75% 0.277)
+  -> 양성 쌍 중 Framework 유사도가 0.167 **미만**인 것만 쓴다.
+     즉 무작위 쌍보다도 뼈대가 안 닮은 항체끼리만 양성으로 인정한다.
+
+  남은 양성 쌍: 학습 6000 / 시험 6000
+
+    CDR 전부 (임베딩 제외)              AUC 0.652  AP 0.655
+    언어모델 임베딩만                    AUC 0.789  AP 0.770
+    전부                           AUC 0.793  AP 0.769
+    대조: 라벨 섞음 (5회)               AUC 0.473 ± 0.027
+
+    → Framework 가 안 닮은 쌍만 남겨도 AUC 0.793 가 유지된다.
+      **계통 암기로는 설명되지 않는다.** H2 때와 결과가 다르다 —
+      거기서는 통제를 걸자 0.269 -> 0.104 로 무너졌다.
+
+결과 저장: C:\Users\user\grand_quest_project\results

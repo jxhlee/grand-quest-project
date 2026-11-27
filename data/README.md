@@ -127,3 +127,18 @@ python scripts/stage3_contacts_v1.py --limit 300
 - 서열 수는 3,612 개로 v1(3,765)보다 적다. 보존 잔기 기준점을 찾지 못한
   153 개(4.1%)를 제외했고, 그 내역은 `results/trackC_realign_log_v1.txt` 에 있다.
   **v3 는 더 정확한 정렬이지만 더 포괄적인 정렬은 아니다.**
+
+## 15단계 — 생식세포계열 배정 (외부 다운로드 없음)
+
+`results/trackK_germline_assignment_v10.csv` 는 각 항체의 V 유전자 배정 결과다.
+
+- 참조 데이터 출처: **IMGT 생식세포계열 V 서열**, `anarci` 파이썬 패키지가 함께
+  배포하는 `anarci.germlines.all_germlines` 에서 꺼냈다 (중쇄 H, 8종, 544개 유전자).
+  IMGT 웹사이트에서 직접 내려받은 것이 아니라 패키지에 포함된 사본이다.
+- ANARCI 본체는 쓰지 못했다 — `dat/HMMs/ALL.hmm` 은 있으나 `hmmscan` 바이너리가
+  없어 실행이 실패했다 (Windows). 그래서 서열만 꺼내 Biopython 으로 직접 정렬했다.
+  **따라서 배정 알고리즘은 ANARCI 가 아니라 이 저장소의 코드다** (참조 서열만 IMGT).
+- 배정 방법: VH 의 V 영역(CDR3 앞까지)을 4-mer 코사인으로 후보 12개 추린 뒤
+  BLOSUM62 전역 정렬로 1위를 고른다. 1위-2위 점수차를 `margin` 에 기록한다.
+- 대립유전자(`*01` 등)는 유전자 단위로 합쳤다. 동점(margin 0) 비율 20.9%.
+- 캐시 파일이므로 지우고 다시 실행하면 재생성된다 (몇 분 걸림).

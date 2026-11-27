@@ -75,8 +75,18 @@ RAW = PROJECT_ROOT / "data" / "processed" / "antibody_dataset_v1.csv"
 AB_LM = PROJECT_ROOT / "results" / "v6_antibody_lm.joblib"
 RESULTS = PROJECT_ROOT / "results"
 
+# 명령줄에서 바꿀 수 있게 둔다 (진단용):
+#   python scripts/stage14_sametarget_v9.py --seed 20261125 --splits 1
 SEED = 20261127
 SPLITS = 3                     # 항원 집단 분할을 몇 번 다르게 할지
+TAG = ""                       # 출력 파일명 뒤에 붙일 꼬리말
+for _i, _a in enumerate(sys.argv):
+    if _a == "--seed" and _i + 1 < len(sys.argv):
+        SEED = int(sys.argv[_i + 1])
+    if _a == "--splits" and _i + 1 < len(sys.argv):
+        SPLITS = int(sys.argv[_i + 1])
+    if _a == "--tag" and _i + 1 < len(sys.argv):
+        TAG = sys.argv[_i + 1]
 GBM_ITERS = 160
 MAX_POSITIVES = 4000
 CDR3_CAP = 0.50                # 가장 엄한 누수 통제
@@ -468,7 +478,7 @@ def main():
             "auc_sd": round(float(values.std()), 4), "ap_mean": "", "ap_sd": "",
             "n_features": "", "n_splits": len(values), "delta_vs_baseline": ""})
 
-    with (RESULTS / "trackJ_sametarget_v9.csv").open(
+    with (RESULTS / f"trackJ_sametarget_v9{TAG}.csv").open(
             "w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=[
             "config", "auc_mean", "auc_sd", "ap_mean", "ap_sd",
@@ -491,19 +501,44 @@ def main():
     fr_only, cdr_only = get("대조 A"), get("대조 B")
     shuffle = get("대조 C")
 
-    if fr_only:
-        log(f"  대조 A (Framework 임베딩만) = {fr_only['auc_mean']:.3f}")
-        if fr_only["auc_mean"] < 0.58:
-            log("    -> Framework 만으로는 거의 못 맞힌다. **계통 암기가 아니라는 직접 증거다.**")
-            log("       13단계 실험 F 는 '통제를 걸어도 유지된다' 는 간접 증거였고,")
-            log("       이것은 '계통 정보만 주면 못 한다' 는 직접 증거다.")
+    # [고침] 처음에는 Framework 단독 AUC 를 **절댓값 0.58** 과 비교해 판정했다.
+    # 그건 틀린 기준이다. 물어야 할 것은 "Framework 만으로 잘 맞히나" 가 아니라
+    # "Framework 만으로도 **전체 모델만큼** 맞히나" 다.
+    # 전체가 0.57, Framework 단독이 0.56 이면 Framework 단독이 '낮아서' 안심할 게 아니라
+    # 전체 모델이 Framework 밖의 정보를 거의 못 쓰고 있다는 뜻이다.
+    # 분할 간 표준편차와 라벨 섞기 대조를 함께 봐야 판정할 수 있다.
+    best_now = best_cfg or first
+    if best_now and shuffle:
+        margin = best_now["auc_mean"] - shuffle["auc_mean"]
+        spread = best_now["auc_sd"]
+        log(f"  전체 모델 {best_now['auc_mean']:.3f} ± {spread:.3f}  vs  "
+            f"라벨 섞음 {shuffle['auc_mean']:.3f} ± {shuffle['auc_sd']:.3f}")
+        log(f"    차이 {margin:+.3f}, 분할 간 표준편차 {spread:.3f}")
+        if margin < spread:
+            log("    -> 차이가 분할 간 흔들림보다 작다.")
+            log("       **분할을 다르게 뽑으면 신호가 사라진다. 신뢰할 수 없는 결과다.**")
+        elif margin < 2 * spread:
+            log("    -> 찍기보다는 높지만 분할 간 흔들림의 2배 안이다. 약한 신호다.")
         else:
-            log("    -> Framework 만으로도 꽤 맞힌다. 계통 신호가 섞여 있다.")
-            log("       이 설정의 다른 숫자들도 그만큼 깎아서 읽어야 한다.")
+            log("    -> 흔들림의 2배를 넘는다. 신호가 있다고 말할 수 있다.")
+    if fr_only and best_now:
+        log("")
+        log(f"  대조 A (Framework 임베딩만) = {fr_only['auc_mean']:.3f} ± "
+            f"{fr_only['auc_sd']:.3f}")
+        gap = best_now["auc_mean"] - fr_only["auc_mean"]
+        log(f"    전체 모델과의 차이 = {gap:+.3f}  "
+            f"(분할 간 표준편차 {fr_only['auc_sd']:.3f})")
+        if abs(gap) < fr_only["auc_sd"]:
+            log("    -> **Framework 만으로 전체 모델과 같은 성적이 난다.**")
+            log("       즉 전체 모델이 쓰고 있는 것은 사실상 계통 정보다.")
+            log("       CDR3·Framework 4-mer 유사도 상한으로는 언어모델 임베딩 안의")
+            log("       계통 정보가 지워지지 않는다. H2 와 같은 함정이다.")
+        else:
+            log("    -> 전체 모델이 Framework 밖의 정보를 쓰고 있다.")
     if cdr_only:
-        log(f"  대조 B (CDR 특징만, 임베딩 없이) = {cdr_only['auc_mean']:.3f}")
-    if shuffle:
-        log(f"  대조 C (라벨 섞음) = {shuffle['auc_mean']:.3f} ± {shuffle['auc_sd']:.3f}")
+        log(f"  대조 B (CDR 특징만, 임베딩 없이) = {cdr_only['auc_mean']:.3f} ± "
+            f"{cdr_only['auc_sd']:.3f}")
+        log("    CDR 만으로 얻는 몫이 이것이다 (표적 특이성으로 해석할 수 있는 부분).")
     log("")
     if first and best_cfg:
         gain = best_cfg["auc_mean"] - first["auc_mean"]
@@ -545,12 +580,12 @@ def main():
                      f"(mean ± sd over {SPLITS} cluster splits)")
         ax.legend(fontsize=8)
         fig.tight_layout()
-        fig.savefig(RESULTS / "trackJ_fig1_configs_v9.png", dpi=150)
+        fig.savefig(RESULTS / f"trackJ_fig1_configs_v9{TAG}.png", dpi=150)
         plt.close(fig)
 
     log("")
     log(f"결과 저장: {RESULTS}")
-    (RESULTS / "trackJ_report_v9.txt").write_text(
+    (RESULTS / f"trackJ_report_v9{TAG}.txt").write_text(
         "\n".join(report) + "\n", encoding="utf-8")
     return 0
 

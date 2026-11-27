@@ -19,32 +19,32 @@
 시험 쪽 항원 집단은 학습에 전혀 쓰지 않는다.
 
 [CDR3 유사도 상한 통제 없음]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
-    ① CDR3 유사도 하나만               AUC 0.499  AP 0.515
-    ② CDR3 길이만                   AUC 0.457  AP 0.468
-    ③ 특징 벡터만 (유사도 없이)            AUC 0.722  AP 0.733
-    ④ 전부                         AUC 0.727  AP 0.734
-    대조: 라벨 섞음 (5회)               AUC 0.502 ± 0.006  (최소 0.493 최대 0.509)
+    ① CDR3 유사도 하나만               AUC 0.516  AP 0.530
+    ② CDR3 길이만                   AUC 0.466  AP 0.477
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.743  AP 0.754
+    ④ 전부                         AUC 0.742  AP 0.756
+    대조: 라벨 섞음 (5회)               AUC 0.492 ± 0.018  (최소 0.461 최대 0.517)
 
 [CDR3 유사도 상한 0.90 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
-    ① CDR3 유사도 하나만               AUC 0.502  AP 0.512
-    ② CDR3 길이만                   AUC 0.471  AP 0.470
-    ③ 특징 벡터만 (유사도 없이)            AUC 0.718  AP 0.729
-    ④ 전부                         AUC 0.722  AP 0.734
-    대조: 라벨 섞음 (5회)               AUC 0.494 ± 0.023  (최소 0.468 최대 0.526)
+    ① CDR3 유사도 하나만               AUC 0.513  AP 0.524
+    ② CDR3 길이만                   AUC 0.464  AP 0.466
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.730  AP 0.741
+    ④ 전부                         AUC 0.730  AP 0.742
+    대조: 라벨 섞음 (5회)               AUC 0.472 ± 0.024  (최소 0.429 최대 0.496)
 
 [CDR3 유사도 상한 0.70 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
-    ① CDR3 유사도 하나만               AUC 0.505  AP 0.513
-    ② CDR3 길이만                   AUC 0.471  AP 0.470
-    ③ 특징 벡터만 (유사도 없이)            AUC 0.717  AP 0.725
-    ④ 전부                         AUC 0.718  AP 0.724
-    대조: 라벨 섞음 (5회)               AUC 0.496 ± 0.020  (최소 0.466 최대 0.516)
+    ① CDR3 유사도 하나만               AUC 0.506  AP 0.515
+    ② CDR3 길이만                   AUC 0.477  AP 0.477
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.734  AP 0.744
+    ④ 전부                         AUC 0.730  AP 0.742
+    대조: 라벨 섞음 (5회)               AUC 0.486 ± 0.029  (최소 0.449 최대 0.524)
 
 [CDR3 유사도 상한 0.50 미만만 사용]  학습 양성 6000 음성 6000 / 시험 양성 6000 음성 6000
-    ① CDR3 유사도 하나만               AUC 0.503  AP 0.502
-    ② CDR3 길이만                   AUC 0.482  AP 0.474
-    ③ 특징 벡터만 (유사도 없이)            AUC 0.715  AP 0.726
-    ④ 전부                         AUC 0.714  AP 0.725
-    대조: 라벨 섞음 (5회)               AUC 0.474 ± 0.017  (최소 0.452 최대 0.493)
+    ① CDR3 유사도 하나만               AUC 0.513  AP 0.515
+    ② CDR3 길이만                   AUC 0.449  AP 0.461
+    ③ 특징 벡터만 (유사도 없이)            AUC 0.724  AP 0.732
+    ④ 전부                         AUC 0.725  AP 0.733
+    대조: 라벨 섞음 (5회)               AUC 0.500 ± 0.012  (최소 0.483 최대 0.520)
 
 ======================================================================
 실험 B — 벽의 원인 진단: 학습 곡선
@@ -91,10 +91,10 @@ AUC 0.73 이 실제로 쓸 만한 숫자인지 확인한다.
 
     지표          모델      찍기     배수
     ----------------------------------------
-    상위 1 적중     6.7%   1.0%     6.7배
-    상위 5 적중    16.9%   5.0%     3.4배
-    상위10 적중    25.0%  10.0%     2.5배
-    중앙 등수      36.0등   50.0등    1.4배 앞
+    상위 1 적중     8.8%   1.0%     8.8배
+    상위 5 적중    19.0%   5.0%     3.8배
+    상위10 적중    26.3%  10.0%     2.6배
+    중앙 등수      32.0등   50.0등    1.6배 앞
 
 ======================================================================
 실험 E ★ 0.73 은 어디서 오는가 — 부위별 제거 실험
@@ -110,11 +110,11 @@ CDR3 만 / CDR1·2 만 / 언어모델만 으로 나눠 무엇이 신호를 만�
 
   (CDR3 유사도 0.50 미만, 학습 양성 6000 / 시험 양성 6000)
 
-    CDR3 만 (물리화학+조성)             AUC 0.628  AP 0.626  (54차원)
-    CDR1·CDR2 만                  AUC 0.657  AP 0.649  (28차원)
-    언어모델 임베딩만 (VH 전체)            AUC 0.715  AP 0.718  (256차원)
-    CDR 전부 (임베딩 제외)              AUC 0.653  AP 0.657  (82차원)
-    전부                           AUC 0.715  AP 0.726  (338차원)
+    CDR3 만 (물리화학+조성)             AUC 0.633  AP 0.625  (54차원)
+    CDR1·CDR2 만                  AUC 0.654  AP 0.658  (28차원)
+    언어모델 임베딩만 (VH 전체)            AUC 0.719  AP 0.725  (256차원)
+    CDR 전부 (임베딩 제외)              AUC 0.660  AP 0.660  (82차원)
+    전부                           AUC 0.724  AP 0.732  (338차원)
 
     → 신호의 대부분이 **VH 전체 임베딩**에서 온다.
       Framework 가 들어 있으므로 H2 와 같은 계통 암기일 수 있다.
@@ -126,67 +126,7 @@ CDR3 만 / CDR1·2 만 / 언어모델만 으로 나눠 무엇이 신호를 만�
 ======================================================================
 
 실험 E 가 '임베딩이 신호의 대부분' 이라고 했으므로 그냥 넘어갈 수 없다.
-결정적 시험: **Framework 가 서로 안 닮은 양성 쌍만** 남기고 다시 돌린다.C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 50976 (\N{HANGUL SYLLABLE YU}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 49324 (\N{HANGUL SYLLABLE SA}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 46020 (\N{HANGUL SYLLABLE DO}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 54616 (\N{HANGUL SYLLABLE HA}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 47564 (\N{HANGUL SYLLABLE MAN}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 44600 (\N{HANGUL SYLLABLE GIL}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51060 (\N{HANGUL SYLLABLE I}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 53945 (\N{HANGUL SYLLABLE TEUG}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51669 (\N{HANGUL SYLLABLE JING}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 48289 (\N{HANGUL SYLLABLE BEG}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 53552 (\N{HANGUL SYLLABLE TEO}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 50630 (\N{HANGUL SYLLABLE EOBS}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 51204 (\N{HANGUL SYLLABLE JEON}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:914: UserWarning: Glyph 48512 (\N{HANGUL SYLLABLE BU}) missing from font(s) DejaVu Sans.
-  fig.tight_layout()
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 50976 (\N{HANGUL SYLLABLE YU}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 49324 (\N{HANGUL SYLLABLE SA}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 46020 (\N{HANGUL SYLLABLE DO}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 54616 (\N{HANGUL SYLLABLE HA}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 45208 (\N{HANGUL SYLLABLE NA}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 47564 (\N{HANGUL SYLLABLE MAN}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 44600 (\N{HANGUL SYLLABLE GIL}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51060 (\N{HANGUL SYLLABLE I}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 53945 (\N{HANGUL SYLLABLE TEUG}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51669 (\N{HANGUL SYLLABLE JING}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 48289 (\N{HANGUL SYLLABLE BEG}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 53552 (\N{HANGUL SYLLABLE TEO}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 50630 (\N{HANGUL SYLLABLE EOBS}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 51204 (\N{HANGUL SYLLABLE JEON}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarning: Glyph 48512 (\N{HANGUL SYLLABLE BU}) missing from font(s) DejaVu Sans.
-  fig.savefig(RESULTS / "trackI_fig1_sametarget_v8.png", dpi=150)
-
+결정적 시험: **Framework 가 서로 안 닮은 양성 쌍만** 남기고 다시 돌린다.
 두 항체가 같은 표적에 붙으면서 뼈대(= 생식세포계열)는 다르다면,
 모델이 맞히는 것은 계통이 아니다.
 
@@ -196,12 +136,12 @@ C:\Users\user\grand_quest_project\scripts\stage13_newtasks_v8.py:915: UserWarnin
 
   남은 양성 쌍: 학습 6000 / 시험 6000
 
-    CDR 전부 (임베딩 제외)              AUC 0.652  AP 0.655
-    언어모델 임베딩만                    AUC 0.789  AP 0.770
-    전부                           AUC 0.793  AP 0.769
-    대조: 라벨 섞음 (5회)               AUC 0.473 ± 0.027
+    CDR 전부 (임베딩 제외)              AUC 0.608  AP 0.608
+    언어모델 임베딩만                    AUC 0.705  AP 0.701
+    전부                           AUC 0.708  AP 0.708
+    대조: 라벨 섞음 (5회)               AUC 0.488 ± 0.033
 
-    → Framework 가 안 닮은 쌍만 남겨도 AUC 0.793 가 유지된다.
+    → Framework 가 안 닮은 쌍만 남겨도 AUC 0.708 가 유지된다.
       **계통 암기로는 설명되지 않는다.** H2 때와 결과가 다르다 —
       거기서는 통제를 걸자 0.269 -> 0.104 로 무너졌다.
 

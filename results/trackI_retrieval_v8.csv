@@ -1,6 +1,6 @@
 metric,model,chance
-top1,0.0634,0.01
-top5,0.1613,0.05
-top10,0.2316,0.1
-median_rank,37.0,50.0
+top1,0.0876,0.01
+top5,0.1901,0.05
+top10,0.2627,0.1
+median_rank,32.0,50.0
 n_queries,868,0

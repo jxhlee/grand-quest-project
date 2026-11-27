@@ -11,3 +11,7 @@ venv/
 data/raw/
 *.fasta.gz
 results/*.joblib
+
+# 17~18단계 표면·기하 특징 캐시 (cif 파일에서 재생성 가능, 합계 약 70MB)
+results/trackM_surface_v12*.csv
+results/trackN_geometry_v13.csv

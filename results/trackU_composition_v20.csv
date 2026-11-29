@@ -1,0 +1,9 @@
+antigen_class,n_before,n_after
+Human_protein,13,19
+Other,15,16
+SARS-CoV-2_Spike,10,20
+Influenza_HA,16,14
+Flavivirus_E,21,9
+Influenza_NA,12,18
+Monkeypox,8,21
+HIV1_Env,13,16

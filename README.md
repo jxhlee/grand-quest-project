@@ -23,23 +23,113 @@ docs/        탐구일지, AI 사용 기록
 
 ## 실행 방법
 
-### Google Colab (권장)
-
-1. `notebooks/GrandQuest_Stage1_Antibody_Sequence_Analysis.ipynb` 를 Colab에서 연다.
-2. 0번 셀에서 `biopython` 을 설치한다.
-3. 1번 셀을 실행하고 **정렬된(aligned) FASTA 파일**을 업로드한다.
-   - 서열 길이가 모두 같아야 한다(MSA를 먼저 수행해야 함).
-   - VH끼리, VL끼리 따로 분석한다.
-4. 2~5번 셀을 순서대로 실행하면 결과 CSV 4개가 저장·다운로드된다.
-
-### 로컬 실행
+### 먼저 이것만 하면 된다
 
 ```powershell
-python -m pip install numpy pandas matplotlib biopython scikit-learn
+python scripts/run_pipeline.py --check
 ```
 
-Colab 전용 코드(`google.colab.files`)는 로컬에서 동작하지 않으므로, 로컬 실행 시에는
-파일 업로드 셀을 직접 경로를 지정하는 코드로 바꿔야 한다.
+무엇이 있고 무엇이 없는지, 어느 순서로 돌려야 하는지 알려준다.
+새로 클론한 상태를 모사해 보려면 (내 캐시를 건드리지 않는다):
+
+```powershell
+python scripts/run_pipeline.py --check --fresh
+```
+
+없는 것만 순서대로 만들려면:
+
+```powershell
+python scripts/run_pipeline.py --run
+```
+
+### ★ 재현에 대해 확인한 사실
+
+스크립트가 26개로 늘면서 서로 **파일로 연결**됐고, 큰 중간 파일 7개는
+저장소 용량 때문에 `.gitignore` 처리했다. 그래서 **무엇이 커밋돼 있고
+무엇을 다시 만들어야 하는지**를 `git ls-files` 로 직접 확인했다.
+
+**커밋돼 있다 (채점자는 재현 없이 바로 볼 수 있다)**
+
+| 종류 | 내용 |
+|---|---|
+| `data/processed/*` | `antibody_dataset_v1.csv`, `pairs_v4.csv`, `vh_aligned_v1.fasta`, `vh_aligned_v3.fasta` 등 |
+| `results/*.csv` | **80개** — 트랙별 결과표 전부 |
+| `results/*_report_*.txt` | 단계별 보고서 (판정문·한계 포함) |
+| `results/*.png` | 그림 전부 |
+| `results/trackB2_*` | 구조에서 뽑은 접촉·에피토프·구조 목록 |
+| `results/trackK_*` | 생식세포계열 V 유전자 배정 |
+
+**커밋돼 있지 않다 (`.gitignore`)**
+
+| 없는 것 | 용량 | 다시 만드는 방법 |
+|---|---|---|
+| `data/raw/structures/*.cif` | 약 491MB (300개) | **`stage3_contacts_v1.py`** 가 RCSB 에서 내려받는다 (~60분) |
+| `data/raw/rcsb_entries.jsonl` | — | `collect_pdb_antibodies_v1.py` (~30분) |
+| `results/v6_*_lm.joblib` | 2개 | `stage2_lm_v6_pretrain.py` (~25분) |
+| `trackM_surface_v12b` / `trackN_geometry_v13` / `trackO_pairs_v14` / `trackP_antibody_geom_v15` / `trackR_bio_v17` / `trackT_cdr3_v19` | 합계 약 70MB | 각각 17·18·19·20·22·24단계가 만든다 |
+
+**그래서 재현 비용은 이렇다**
+
+| 무엇을 하려는가 | 필요한 것 |
+|---|---|
+| 결과를 **읽기만** | 아무것도 안 해도 된다 — `results/` 가 커밋돼 있다 |
+| **서열 기반**(1~16단계) 재현 | 언어 모델만 만들면 된다 (~25분) |
+| **3차원**(17~25단계) 재현 | cif 300개 재다운로드(~60분) + 언어 모델(~25분) + 3차원 단계(~185분) ≈ **4~5시간** |
+
+### 의존성 체인 (grep 으로 생산자·소비자를 추적해 확인했다)
+
+```
+collect_pdb_antibodies_v1.py ──> rcsb_entries.jsonl ──> prepare_pairs_v4.py
+                             └─> antibody_dataset_v1.csv ─┬─> prepare_vh_v1.py
+                                                          ├─> stage2_lm_v6_pretrain.py
+                                                          └─> stage3_contacts_v1.py
+                                                                   │
+stage3_contacts_v1.py ──> data/raw/structures/*.cif  ★ 3차원 전부가 이걸 쓴다
+                                   │
+                                   ├─> stage3_contacts_v2.py ──> trackB2_*
+                                   ├─> stage17 ──> trackM_surface_v12b
+                                   ├─> stage18 ──> trackN_geometry_v13 ─┬─> stage19, 21, 22, 25
+                                   ├─> stage19 ──> trackO_pairs_v14 ────┴─> stage21
+                                   └─> stage20 ──> trackP_antibody_geom_v15
+                                                        └─> stage21, 23, 24, 25
+
+stage2_lm_v6_pretrain.py ──> v6_antibody_lm.joblib, v6_antigen_lm.joblib
+                                   └─> stage8, 13, 14, 15, 17~22, 25 (대부분)
+
+stage15_germline_v10.py ──> trackK_germline_assignment_v10.csv
+                                   └─> stage23, 24
+```
+
+### 단계별 개별 실행
+
+`run_pipeline.py` 를 쓰지 않고 직접 돌리려면 아래 순서를 지켜야 한다.
+(각 스크립트는 입력이 없으면 어느 스크립트를 먼저 돌려야 하는지 알려주고 멈춘다.)
+
+```powershell
+python scripts/collect_pdb_antibodies_v1.py
+python scripts/prepare_vh_v1.py
+python scripts/prepare_pairs_v4.py
+python scripts/stage3_contacts_v1.py
+python scripts/stage2_lm_v6_pretrain.py
+```
+
+그 뒤 단계들은 아래 각 절의 명령을 쓴다.
+
+### 환경
+
+```powershell
+pip install numpy scipy scikit-learn matplotlib biopython anarci joblib
+```
+
+`anarci` 는 IMGT 생식세포계열 서열 때문에 필요하다 (15·23·24단계).
+**ANARCI 본체는 `hmmscan` 바이너리가 없어 실행되지 않는다** — 패키지가 함께
+배포하는 서열만 꺼내 쓰므로 HMMER 설치는 필요 없다.
+
+출력에 한글이 있어 Windows 콘솔에서는 인코딩을 지정해야 할 수 있다:
+
+```powershell
+$env:PYTHONIOENCODING = "utf-8"
+```
 
 ## 데이터 수집
 

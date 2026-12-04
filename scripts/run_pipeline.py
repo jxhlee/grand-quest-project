@@ -190,6 +190,15 @@ STAGES = [
            "results/trackP_antibody_geom_v15.csv"],
           ["results/trackU_timesplit_v20.csv"],
           "전향적(시간 분할) 평가", minutes=25),
+    Stage("stage26_epitope_union_v21.py", "3d",
+          ["results/trackN_geometry_v13.csv",
+           "results/v6_antigen_lm.joblib"],
+          ["results/trackV_scores_v21.csv"],
+          "에피토프 라벨 재구성 (정렬 합집합)", minutes=20),
+    Stage("stage27_light_chain_v22.py", "3d",
+          ["results/trackP_antibody_geom_v15.csv"],
+          ["results/trackW_paratope_v22.csv"],
+          "경쇄 IMGT 번호·CDR 경계·경쇄 SHM", minutes=25),
 ]
 
 

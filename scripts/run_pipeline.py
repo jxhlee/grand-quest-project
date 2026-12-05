@@ -206,6 +206,12 @@ STAGES = [
           ["results/gq_models/paratope_3d.joblib",
            "results/gq_models/epitope_3d.joblib"],
           "통합 도구(gq)가 쓸 모델 3개 학습·저장", minutes=50),
+    Stage("stage29_heavy_region_check.py", "3d",
+          ["results/trackP_antibody_geom_v15.csv",
+           "results/trackW_regions_v22.csv",
+           "results/gq_numbering_cache_v2.csv"],
+          ["results/trackX_heavy_region_v29.txt"],
+          "27단계 판정문 재검 — 중쇄 영역 정의를 실제로 비교", minutes=35),
 ]
 
 

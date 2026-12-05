@@ -199,6 +199,13 @@ STAGES = [
           ["results/trackP_antibody_geom_v15.csv"],
           ["results/trackW_paratope_v22.csv"],
           "경쇄 IMGT 번호·CDR 경계·경쇄 SHM", minutes=25),
+    Stage("stage28_gq_train.py", "3d",
+          ["results/trackP_antibody_geom_v15.csv",
+           "results/trackN_geometry_v13.csv",
+           "results/trackB2_epitope_v2.csv"],
+          ["results/gq_models/paratope_3d.joblib",
+           "results/gq_models/epitope_3d.joblib"],
+          "통합 도구(gq)가 쓸 모델 3개 학습·저장", minutes=50),
 ]
 
 

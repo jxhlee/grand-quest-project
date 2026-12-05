@@ -212,6 +212,12 @@ STAGES = [
            "results/gq_numbering_cache_v2.csv"],
           ["results/trackX_heavy_region_v29.txt"],
           "27단계 판정문 재검 — 중쇄 영역 정의를 실제로 비교", minutes=35),
+    Stage("stage30_patch_smoothing.py", "3d",
+          ["results/trackN_geometry_v13.csv",
+           "results/trackB2_structures_v2.csv",
+           "results/gq_epitope_contacts.csv"],
+          ["results/trackY_smoothing_v30.txt"],
+          "마지막 개선 — 에피토프 점수를 표면 이웃과 섞어 본다", minutes=60),
 ]
 
 

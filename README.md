@@ -162,7 +162,7 @@ python scripts/gq.py verify
 즉 새로 클론한 사람이 `gq train` 을 돌리려면 **cif 491MB 를 먼저 받아야 한다.**
 모델 파일 7MB 를 넣어 두면 받지 않고도 `gq paratope` / `gq epitope` 를 쓸 수
 있다. 같은 이유로 `results/gq_epitope_contacts.csv`(사슬별 접촉 거리)와
-`results/gq_numbering_cache.csv`(IMGT 번호)도 커밋했다 — 둘 다 cif 가 있어야
+`results/gq_numbering_cache_v2.csv`(IMGT 번호)도 커밋했다 — 둘 다 cif 가 있어야
 만들 수 있는 것이다.
 
 직접 다시 학습하려면 (약 50분, cif 가 있어야 한다):

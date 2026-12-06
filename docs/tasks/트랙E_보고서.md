@@ -62,7 +62,7 @@
 | `trackA_fig4_cdr3_length_v2.png` | 정렬이 CDR3를 얼마나 잘랐는가 |
 | `trackB_fig1_contact_profile_v1.png` | 실제 접촉 잔기 위치 (트랙 B 완료 시) |
 | `trackC_fig2_entropy_v2_vs_v3_v1.png` | 정렬을 고치면 결론이 바뀌는가 (트랙 C) |
-| `trackD_fig1_score_curves_v1.png` | 세대별 점수 상승 (트랙 D) |
+| `trackD_fig1_evolution_v1.png` | 세대별 점수 상승 (트랙 D) |
 
 그림 제목과 축이 영어로 되어 있으므로, 보고서에는 **한국어 캡션**을 달아준다.
 

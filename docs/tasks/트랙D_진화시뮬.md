@@ -109,6 +109,13 @@ results/trackD_report_v1.txt
 docs/탐구일지.md 에 "트랙D" 항목 추가
 ```
 
+> **실제로 나온 파일 이름은 위 계획과 다르다** (계획은 그대로 남겨 둔다).
+> 실제: `trackD_evolution_v1.csv` · `trackD_evolution_summary_v1.csv` ·
+> `trackD_fig1_evolution_v1.png` · `trackD_fig2_plausibility_v1.png` ·
+> `trackD_report_v1.txt`, 스크립트는 `scripts/stage9_evolution_v1.py`
+> (계획의 `stage4_evolve_v1.py` 가 아니다). 살아남은 변이의 위치 분포는 별도 csv 없이
+> `trackD_fig2_plausibility_v1.png` 과 보고 txt 안에 들어갔다.
+
 ## 반드시 보고서에 적을 한계
 
 - 점수는 모델 예측값이고 실제 친화도가 아니다 (**가장 중요**)

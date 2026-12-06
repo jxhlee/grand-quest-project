@@ -224,6 +224,12 @@ STAGES = [
            "results/gq_epitope_contacts.csv"],
           ["results/trackZ_learning_curve_v31.txt"],
           "학습곡선 — 구조를 더 받으면 오르는가", minutes=45),
+    Stage("stage32_lm_features.py", "3d",
+          ["results/v6_antigen_lm.joblib", "results/v6_antibody_lm.joblib",
+           "results/trackN_geometry_v13.csv",
+           "results/trackP_antibody_geom_v15.csv"],
+          ["results/trackAA_lm_features_v32.txt"],
+          "안 썼던 LM 임베딩을 넣으면 오르는가", minutes=55),
 ]
 
 

@@ -19,3 +19,6 @@ results/trackO_pairs_v14.csv
 results/trackP_antibody_geom_v15.csv
 results/trackR_bio_v17.csv
 results/trackT_cdr3_v19.csv
+
+# 보고서 초안 — 개인적인 동기가 들어 있어 공개 저장소에 두지 않는다
+docs/보고서초안_*.md

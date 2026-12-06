@@ -249,7 +249,7 @@ STAGES = [
            "results/v6_antibody_lm.joblib",
            "results/trackAC_top15_gain_v34.csv"],
           ["results/trackAD_objective_check_v35.txt"],
-          "진 52개를 의심한다 — 입력 / 학습 목표 / 데이터", minutes=105),
+          "진 52개를 의심한다 — 입력 / 학습 목표 / 데이터", minutes=10),
 ]
 
 

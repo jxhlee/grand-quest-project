@@ -146,10 +146,15 @@ def inspect_inputs(records, log):
               ("short_chain", "사슬 길이 100 미만", True)]
 
     log("")
+    log("  ★ '다르다' 의 기준: 상대 차이 10% 이상 **이면서** 절대 차이도")
+    log("    의미 있을 때만 표시한다(비율 지표는 0.02 = 잔기의 2%,")
+    log("    개수 지표는 '이김' 값의 10%). 상대 차이만 보면 0.003 -> 0.009")
+    log("    같은 변화가 '227% 차이' 로 부풀려져 가짜 경보가 된다.")
+    log("")
     log(f"    {'지표':26s}" + "".join(f"{g:>10s}" for g in groups)
         + "   차이(짐-이김)")
-    log("    " + "-" * 64)
-    worst = 0.0
+    log("    " + "-" * 66)
+    flagged = []
     for key, name, as_fraction in checks:
         values = {}
         for group, members in groups.items():
@@ -159,16 +164,26 @@ def inspect_inputs(records, log):
             else:
                 values[group] = np.mean([per[p][key] for p in members])
         gap = values["짐"] - values["이김"]
-        scale = max(1e-9, abs(values["이김"]))
-        worst = max(worst, abs(gap) / scale)
+        base = abs(values["이김"])
+        floor = 0.02 if as_fraction else 0.10 * base
+        big = abs(gap) >= max(floor, 1e-12) and abs(gap) >= 0.10 * base
+        if big:
+            flagged.append((name, values["이김"], values["짐"], gap))
+        mark = "  ← 다름" if big else ""
         log(f"    {name:26s}" + "".join(f"{values[g]:10.3f}" for g in groups)
-            + f"{gap:+13.3f}")
+            + f"{gap:+13.3f}{mark}")
 
     missing = sum(per[p]["nonfinite"] + per[p]["zero_embedding"]
                   for p in per)
+    short = {g: sum(1 for p in m if per[p]["short_chain"] > 0)
+             for g, m in groups.items()}
     log("")
     log(f"  누락(NaN·무한대·LM 0벡터) 합계 {int(missing)}개")
-    log(f"  '짐' 과 '이김' 의 최대 상대 차이 {worst * 100:.1f}%")
+    log(f"  사슬 하나라도 100잔기 미만인 구조: "
+        + " / ".join(f"{g} {short[g]}개" for g in groups))
+    log(f"  기준을 넘은 지표 {len(flagged)}개"
+        + ("" if not flagged else ": " + ", ".join(n for n, *_ in flagged)))
+    worst = len(flagged)
 
     detail = RESULTS / "trackAD_inputs_v35.csv"
     with detail.open("w", encoding="utf-8", newline="") as handle:
@@ -381,12 +396,11 @@ def main():
     if outcome is None:
         return 1
     missing, worst = summary
-    clean = missing == 0 and worst < 0.25
+    clean = missing == 0 and worst == 0
     log("")
     if clean:
-        log("  ★ 판정: 입력은 깨끗하다. 누락이 0이고, 모든 지표에서 '짐' 과")
-        log("    '이김' 의 차이가 25% 미만이다. 고칠 입력이 없으므로")
-        log("    [2] 학습 목표로 넘어간다.")
+        log("  ★ 판정: 입력은 깨끗하다. 누락이 0이고, 기준을 넘은 지표가")
+        log("    하나도 없다. 고칠 입력이 없으므로 [2] 학습 목표로 넘어간다.")
     else:
         log("  ★ 판정: 입력에 차이가 있다. **여기부터 고쳐야 한다.**")
         log("    학습 목표를 바꾸면 무엇이 고쳐졌는지 알 수 없게 된다.")
@@ -427,6 +441,9 @@ def main():
         ("② 구조별 등가중", scores_weighted, None),
         ("③ 어려운 후보만 (CDR면 60)", scores_subset, keep),
         ("④ 쌍 비교 (순위매기기)", scores_pair, None),
+        # 대조 — ③ 은 '목표를 바꾼 것' 과 '후보를 자른 것' 이 섞여 있다.
+        # ① 의 점수를 **같은 후보 안에서만** 채점하면 자른 비용만 남는다.
+        ("대조: ①을 ③의 후보 안에서만 채점", scores_base, keep),
     ]
     hits = {name: top15_hits(records, labels, pdbs, scores, restrict)
             for name, scores, restrict in settings}
@@ -441,9 +458,13 @@ def main():
     for name, scores, restrict in settings:
         mean = float(np.mean([hits[name][p] for p in common]))
         finite = np.isfinite(scores)
+        if restrict is not None:
+            finite = finite & restrict
         ap = float(average_precision_score(labels[finite], scores[finite]))
+        note = "  (AP 는 후보 안에서만 잰 것이라 ①과 비교 불가)" if (
+            restrict is not None) else ""
         log(f"    {name:30s} {mean:9.3f} {mean - base_mean:+12.3f} "
-            f"{ap:9.4f}")
+            f"{ap:9.4f}{note}")
         rows_out.append({"setting": name, "top15_hits": round(mean, 4),
                          "delta_vs_base": round(mean - base_mean, 4),
                          "average_precision": round(ap, 4),

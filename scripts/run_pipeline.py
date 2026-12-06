@@ -243,6 +243,13 @@ STAGES = [
            "results/gq_numbering_cache_v2.csv"],
           ["results/trackAC_top15_gain_v34.txt"],
           "3차원의 이득이 어느 구조에서 왔나 (상위 15칸 맞대보기)", minutes=5),
+    Stage("stage35_objective_check.py", "3d",
+          ["results/trackP_antibody_geom_v15.csv",
+           "results/trackB2_structures_v2.csv",
+           "results/v6_antibody_lm.joblib",
+           "results/trackAC_top15_gain_v34.csv"],
+          ["results/trackAD_objective_check_v35.txt"],
+          "진 52개를 의심한다 — 입력 / 학습 목표 / 데이터", minutes=105),
 ]
 
 

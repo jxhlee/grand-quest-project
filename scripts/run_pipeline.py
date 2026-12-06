@@ -230,6 +230,12 @@ STAGES = [
            "results/trackP_antibody_geom_v15.csv"],
           ["results/trackAA_lm_features_v32.txt"],
           "안 썼던 LM 임베딩을 넣으면 오르는가", minutes=55),
+    Stage("stage33_hyperparameters.py", "3d",
+          ["results/trackN_geometry_v13.csv",
+           "results/trackP_antibody_geom_v15.csv",
+           "results/gq_epitope_contacts.csv"],
+          ["results/trackAB_hyperparams_v33.txt"],
+          "한 번도 안 건드린 하이퍼파라미터를 재 본다", minutes=90),
 ]
 
 

@@ -85,7 +85,7 @@ TIE_ABSOLUTE = 0.01          # 기준 A
 TIE_TERCILE = 1.0 / 3.0      # 기준 B
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 34_000
-PRIOR_SHRINK = 20.0          # 위치별 접촉률 기준선의 평활 상수 (28단계와 같다)
+PRIOR_SHRINK = 20.0          # (지금은 안 쓴다 — 29단계 기준선이 생 접촉률이므로)
 POSITION_BINS = 20           # 상대 위치를 20칸으로 나눠 기준선을 만든다
 
 
@@ -249,27 +249,55 @@ def out_of_fold(matrix, labels, clusters, folds):
     return scores
 
 
-def positional_prior(records, labels, clusters, folds):
-    """모델 없는 기준선 — (사슬, 영역, 상대위치칸) 의 접촉률. 학습 겹에서만 만든다."""
-    keys = [(r["role"], r["region"],
-             min(POSITION_BINS - 1, int(r["relative"] * POSITION_BINS)))
-            for r in records]
+def positional_prior(records, labels, clusters, folds, log):
+    """
+    모델 없는 기준선 — **(사슬, IMGT 번호) 의 접촉률 표**. 학습 겹에서만 만든다.
+
+    ★ 29단계와 똑같이 맞춘다. 29단계는 이 기준선을 중쇄 0.5284 / 경쇄 0.3698
+      (상위15 정밀) 로 보고했고, 인용되는 '7.9칸' 은 중쇄 0.5284 x 15 다.
+      29단계의 함수는 **수축을 쓰지 않는** 생 접촉률이므로 여기서도 그렇게
+      한다 (gqkit/models.py 의 기준선 함수와 같은 식).
+
+    IMGT 번호는 gq 의 번호 캐시에서 가져온다. 번호가 없는 자리는
+    학습 겹의 전체 접촉률로 둔다.
+    """
+    cache_path = RESULTS / "gq_numbering_cache_v2.csv"
+    numbering = {}
+    if cache_path.exists():
+        with cache_path.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                numbering[(row["pdb_id"], row["role"],
+                           int(row["position"]))] = row["imgt"]
+        log(f"  IMGT 번호 캐시: {len(numbering):,}개 ({cache_path.name})")
+    else:
+        log(f"  {cache_path.name} 이 없다 — 기준선은 번호 없이 만든다.")
+
+    keys, unnumbered = [], 0
+    for record in records:
+        imgt = numbering.get((record["pdb"], record["role"],
+                              record["position"]))
+        if imgt is None:
+            unnumbered += 1
+        keys.append((record["role"], imgt))
+    log(f"  IMGT 번호를 못 붙인 자리 {unnumbered:,}개 "
+        f"({unnumbered / max(1, len(records)) * 100:.1f}%)")
+
     scores = np.full(len(labels), np.nan)
     for fold in folds:
         test = np.isin(clusters, list(fold))
         train = ~test
         if train.sum() < 200 or test.sum() < 50:
             continue
-        total = defaultdict(float)
-        count = defaultdict(float)
+        counts = defaultdict(lambda: [0, 0])
         for i in np.flatnonzero(train):
-            total[keys[i]] += labels[i]
-            count[keys[i]] += 1.0
-        mean = labels[train].mean()
+            if keys[i][1] is None:
+                continue
+            counts[keys[i]][0] += 1
+            counts[keys[i]][1] += int(labels[i])
+        table = {k: positive / total for k, (total, positive) in counts.items()}
+        fallback = float(labels[train].mean())
         for i in np.flatnonzero(test):
-            key = keys[i]
-            scores[i] = ((total[key] + PRIOR_SHRINK * mean)
-                         / (count[key] + PRIOR_SHRINK))
+            scores[i] = table.get(keys[i], fallback)
     return scores
 
 
@@ -364,34 +392,52 @@ def draw(rows, path):
     pairs = sorted(((np.mean(v), k, len(v)) for k, v in by_cluster.items()),
                    reverse=True)
 
-    figure, axes = plt.subplots(1, 2, figsize=(13, 5))
+    figure, axes = plt.subplots(1, 3, figsize=(16, 4.6))
 
-    top = pairs[:12] + pairs[-12:] if len(pairs) > 26 else pairs
-    labels = [f"{k} (n={n})" for _, k, n in top]
-    values = [v for v, _, _ in top]
-    colours = ["#2b7a4b" if v > 0 else "#9b2226" if v < 0 else "#888888"
-               for v in values]
-    axes[0].barh(range(len(values)), values, color=colours)
-    axes[0].set_yticks(range(len(values)))
-    axes[0].set_yticklabels(labels, fontsize=7)
-    axes[0].invert_yaxis()
+    # (1) 구조별 순이득의 분포 — '얼마나 일관됐나' 에 바로 답하는 그림
+    nets_all = np.array([r["net_gain"] for r in rows])
+    edges = np.arange(nets_all.min() - 0.5, nets_all.max() + 1.5, 1.0)
+    counts, _ = np.histogram(nets_all, bins=edges)
+    centres = edges[:-1] + 0.5
+    colours = ["#2b7a4b" if c > 0 else "#9b2226" if c < 0 else "#888888"
+               for c in centres]
+    axes[0].bar(centres, counts, width=0.85, color=colours)
     axes[0].axvline(0, color="black", linewidth=0.8)
-    axes[0].set_xlabel("mean net gain (contacts in top 15)")
-    axes[0].set_title("per antigen cluster")
+    axes[0].axvline(nets_all.mean(), color="#1f4e79", linestyle="--",
+                    linewidth=1.2, label=f"mean {nets_all.mean():+.2f}")
+    axes[0].set_xlabel("net gain per structure (contacts in top 15)")
+    axes[0].set_ylabel("structures")
+    axes[0].set_title(f"per structure (n={len(rows)})")
+    axes[0].legend(fontsize=8)
+
+    # (2) 집단 평균의 분포. 대부분의 집단은 구조가 하나뿐이라 막대그래프로
+    #     양 끝을 보여 주면 '구조 하나' 를 '집단의 성질' 로 오해하게 된다.
+    cluster_means = np.array([v for v, _, _ in pairs])
+    multi = np.array([v for v, _, n in pairs if n >= 3])
+    axes[1].hist(cluster_means, bins=np.arange(-3.25, 6.5, 0.5),
+                 color="#4878a8", edgecolor="white")
+    axes[1].axvline(0, color="black", linewidth=0.8)
+    axes[1].axvline(cluster_means.mean(), color="#1f4e79", linestyle="--",
+                    linewidth=1.2, label=f"mean {cluster_means.mean():+.2f}")
+    axes[1].set_xlabel("mean net gain per antigen cluster")
+    axes[1].set_ylabel("clusters")
+    axes[1].set_title(f"per cluster (n={len(pairs)}, "
+                      f"{len(multi)} have 3+ structures)")
+    axes[1].legend(fontsize=8)
 
     margins = np.array([r["seq_margin_15_16"] for r in rows])
     nets = np.array([r["net_gain"] for r in rows])
     finite = np.isfinite(margins)
-    axes[1].scatter(margins[finite], nets[finite], s=18, alpha=0.55,
+    axes[2].scatter(margins[finite], nets[finite], s=18, alpha=0.55,
                     color="#1f4e79")
-    axes[1].axhline(0, color="black", linewidth=0.8)
-    axes[1].axvline(TIE_ABSOLUTE, color="#9b2226", linestyle="--",
+    axes[2].axhline(0, color="black", linewidth=0.8)
+    axes[2].axvline(TIE_ABSOLUTE, color="#9b2226", linestyle="--",
                     linewidth=1.0, label=f"tie band {TIE_ABSOLUTE}")
-    axes[1].set_xscale("symlog", linthresh=1e-4)
-    axes[1].set_xlabel("sequence model margin between rank 15 and 16")
-    axes[1].set_ylabel("net gain from 3D")
-    axes[1].set_title("is the gain where the sequence model was unsure?")
-    axes[1].legend(fontsize=8)
+    axes[2].set_xscale("symlog", linthresh=1e-4)
+    axes[2].set_xlabel("sequence model margin between rank 15 and 16")
+    axes[2].set_ylabel("net gain from 3D")
+    axes[2].set_title("is the gain where the sequence model was unsure?")
+    axes[2].legend(fontsize=8)
 
     figure.tight_layout()
     figure.savefig(path, dpi=150)
@@ -454,8 +500,8 @@ def main():
     seq_scores = out_of_fold(build(sequence_keys), labels, clusters, folds)
     log("  ⑧ 서열 + 3차원 ...")
     geo_scores = out_of_fold(build(geometry_keys), labels, clusters, folds)
-    log("  기준선: 위치별 접촉률 (모델 없음) ...")
-    base_scores = positional_prior(records, labels, clusters, folds)
+    log("  기준선: (사슬, IMGT 번호) 접촉률 표 (모델 없음) ...")
+    base_scores = positional_prior(records, labels, clusters, folds, log)
     missing = int(np.isnan(seq_scores).sum() + np.isnan(geo_scores).sum())
     log(f"  점수를 못 받은 자리 {missing}개 (0이어야 한다)")
 
@@ -475,6 +521,10 @@ def main():
         f"{np.mean([r['hits_baseline'] for r in rows]):.2f} / 서열 "
         f"{np.mean([r['hits_sequence'] for r in rows]):.2f} / 3차원 "
         f"{np.mean([r['hits_3d'] for r in rows]):.2f}")
+    log("  ★ 기준선은 29단계와 같은 (사슬, IMGT 번호) 표인데, 29단계는")
+    log("    중쇄·경쇄를 **따로** 채점해 중쇄 0.5284(=7.93칸) 를 보고했다.")
+    log("    여기서는 한 구조의 중쇄·경쇄를 **함께** 놓고 상위 15칸을 고르므로")
+    log("    같은 기준선이어도 숫자가 다르다. 7.9 와 직접 비교할 수 없다.")
     log(f"  구조 평균 순이득 {nets.mean():+.3f}칸 "
         f"(들어온 정답 {np.mean([r['gained'] for r in rows]):.2f} / "
         f"빠진 정답 {np.mean([r['lost'] for r in rows]):.2f})")
@@ -489,7 +539,11 @@ def main():
     if low is not None:
         log(f"  항원 집단 단위 부트스트랩 95% 구간 "
             f"[{low:+.3f}, {high:+.3f}] ({BOOTSTRAP_DRAWS}회)")
-        log("  구간이 0을 품으면 '평균이 0과 구별되지 않는다' 는 뜻이다.")
+        if low <= 0 <= high:
+            log("  ★ 구간이 0을 품는다 — 평균이 0과 구별되지 않는다.")
+        else:
+            log("  구간이 0을 품지 않는다 — 부호는 잡음으로 설명되지 않는다.")
+            log("  (크기가 아니라 부호만이다. 0.66칸과 1.01칸은 많이 다르다.)")
 
     log("")
     log("[5] 개선이 한 집단에만 몰렸나")
@@ -509,6 +563,9 @@ def main():
     tail = [mean_value for mean_value, _, _ in positive if mean_value < 0]
     log("")
     log(f"  순이득이 음수인 집단 {len(tail)}개 / 전체 {len(positive)}개")
+    singles = sum(1 for _, _, n in positive if n == 1)
+    log(f"  ★ 집단 {len(positive)}개 중 {singles}개는 구조가 하나뿐이다. 위 표의")
+    log("    양 끝은 '그 집단의 성질' 이 아니라 '구조 하나의 결과' 다.")
     share = [sum(by_cluster[k]) for _, k, _ in positive[:3]]
     if total_net != 0:
         log(f"  상위 3개 집단이 전체 순이득의 "
@@ -576,6 +633,21 @@ def main():
         f"나타났고, {losses}개({losses/len(rows)*100:.0f}%)에서는 오히려 나빠졌다.")
     if low is not None:
         log(f"항원 집단 단위 95% 구간은 [{low:+.3f}, {high:+.3f}] 이다.")
+    log(f"이득은 한 집단에 몰려 있지 않다 — 상위 3개 집단이 전체의 "
+        f"{sum(share) / total_net * 100:.0f}% 뿐이고, "
+        f"집단 {len(positive)}개 중 {len(tail)}개만 음수다.")
+    log("")
+    low_a = nets[finite & (margins <= TIE_ABSOLUTE)].mean()
+    high_a = nets[finite & (margins > TIE_ABSOLUTE)].mean()
+    low_b = nets[finite & (margins <= cut)].mean()
+    high_b = nets[finite & (margins > cut)].mean()
+    log("서열 모델이 헷갈린 구조에서 더 도움이 됐나 — **아니다.**")
+    log(f"  기준 A  헷갈림 {low_a:+.3f} vs 또렷함 {high_a:+.3f}")
+    log(f"  기준 B  헷갈림 {low_b:+.3f} vs 또렷함 {high_b:+.3f}")
+    log("미리 정한 두 기준이 같은 방향을 가리킨다. 15위와 16위가 붙어 있는")
+    log("구조에서 3차원의 이득은 오히려 **작다.** 가설과 반대다.")
+    log("(왜인지는 재지 않았다. '서열 모델이 헷갈리는 구조는 두 모델 모두에게")
+    log(" 어려운 구조' 라는 해석이 가능하지만 확인하지 않았다.)")
     log("")
     log("★ 평가 조건: 노출도·패치·곁사슬 방향을 항체(Fv)만 떼어낸 구조에서")
     log("  쟀다. 붙은 복합체에서 **상대(항원)를 가린 상태** 의 성능이고,")

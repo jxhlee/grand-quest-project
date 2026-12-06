@@ -236,6 +236,13 @@ STAGES = [
            "results/gq_epitope_contacts.csv"],
           ["results/trackAB_hyperparams_v33.txt"],
           "한 번도 안 건드린 하이퍼파라미터를 재 본다", minutes=90),
+    Stage("stage34_top15_gain.py", "3d",
+          ["results/trackP_antibody_geom_v15.csv",
+           "results/trackB2_structures_v2.csv",
+           "results/v6_antibody_lm.joblib",
+           "results/gq_numbering_cache_v2.csv"],
+          ["results/trackAC_top15_gain_v34.txt"],
+          "3차원의 이득이 어느 구조에서 왔나 (상위 15칸 맞대보기)", minutes=5),
 ]
 
 

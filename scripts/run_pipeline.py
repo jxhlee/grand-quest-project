@@ -217,7 +217,7 @@ STAGES = [
            "results/trackB2_structures_v2.csv",
            "results/gq_epitope_contacts.csv"],
           ["results/trackY_smoothing_v30.txt"],
-          "마지막 개선 — 에피토프 점수를 표면 이웃과 섞어 본다", minutes=60),
+          "에피토프 점수를 표면 이웃과 섞어 본다 (가설 실패)", minutes=60),
     Stage("stage31_learning_curve.py", "3d",
           ["results/trackP_antibody_geom_v15.csv",
            "results/trackN_geometry_v13.csv",
